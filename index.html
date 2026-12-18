@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111a22">
-  <meta name="description" content="Temporitzador d'entrenament de tir amb fases configurables i avisos discrets.">
+  <meta name="theme-color" content="#101a22">
+  <meta name="description" content="Temporitzador de tir amb fases seleccionables, preparació i repeticions manuals.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Timer de tir">
@@ -14,159 +14,252 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <title>Timer de tir</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg:#111a22; --panel:#1b2934; --panel2:#253744; --line:#394e5c;
-      --text:#edf3f6; --muted:#a9bac4; --mint:#a4cfbf; --mint-dark:#11251f;
-      --amber:#e3c18b; --red:#d99b93;
-    }
-    * { box-sizing:border-box; }
-    html { min-height:100%; background:var(--bg); }
-    body {
-      margin:0; min-height:100vh; min-height:100dvh;
-      padding: max(env(safe-area-inset-top), 12px) 15px max(env(safe-area-inset-bottom), 18px);
-      background:radial-gradient(ellipse at 50% -10%, #2a3e4b 0, var(--bg) 62%);
-      color:var(--text); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      -webkit-font-smoothing:antialiased;
-    }
-    main { width:min(100%,760px); margin:0 auto; }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:5px 2px 16px; }
-    .eyebrow { color:var(--mint); font-weight:750; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; }
-    h1 { margin:2px 0 0; font-size:clamp(1.55rem,5vw,2rem); letter-spacing:-.03em; }
-    .subtitle { color:var(--muted); font-size:.84rem; }
-    .state { border:1px solid var(--line); padding:7px 11px; border-radius:99px; font-size:.76rem; color:var(--muted); white-space:nowrap; }
-    .panel { background:rgba(27,41,52,.97); border:1px solid var(--line); border-radius:20px; padding:17px; margin:12px 0; box-shadow:0 12px 34px #0002; }
-    .timer { text-align:center; padding:23px 15px 19px; }
-    .phase-label { color:var(--mint); font-size:.92rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; min-height:1.45em; }
-    .clock { font-size:clamp(4.5rem,21vw,8rem); line-height:1.03; font-weight:780; letter-spacing:-.075em; font-variant-numeric:tabular-nums; margin:12px 0 8px; }
-    .message { color:var(--muted); min-height:1.55em; font-size:.92rem; }
-    .track { height:6px; background:#3a4d5a; border-radius:10px; overflow:hidden; margin:19px 0 9px; }
-    .progress { height:100%; width:0; background:var(--mint); transition:width .12s linear; }
-    .cycle-line { color:var(--muted); font-size:.79rem; }
-    .controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:17px; }
-    button { border:0; border-radius:13px; padding:13px 19px; min-height:46px; min-width:105px; font:750 1rem -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--mint); color:var(--mint-dark); cursor:pointer; touch-action:manipulation; }
-    button.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line); }
-    button:disabled { opacity:.4; cursor:not-allowed; }
-    .section-title { margin:0 0 13px; font-size:1.02rem; }
-    .phases { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
-    .phase-card { border:1px solid var(--line); background:var(--panel2); border-radius:14px; padding:12px 5px; text-align:center; }
-    .phase-card span { display:block; font-size:.72rem; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
-    .phase-card strong { display:block; font-size:1.32rem; margin-top:3px; font-variant-numeric:tabular-nums; }
-    .phase-card.active { border-color:var(--mint); box-shadow:inset 0 0 0 1px var(--mint); }
-    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .field label { display:block; margin-bottom:5px; color:var(--muted); font-size:.81rem; }
-    .field input { width:100%; min-height:46px; padding:10px 12px; color:var(--text); background:#111e28; border:1px solid var(--line); border-radius:11px; font:inherit; font-size:16px; }
-    input:focus-visible,button:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
-    .field small { display:block; margin-top:4px; color:var(--muted); font-size:.72rem; }
-    .toggle { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:48px; border-bottom:1px solid var(--line); }
-    .toggle:last-child { border-bottom:0; }
-    .toggle label { font-size:.88rem; }
-    .toggle input { width:21px; height:21px; accent-color:var(--mint); }
-    .hint,.error { margin:11px 0 0; font-size:.78rem; color:var(--muted); }
-    .error { min-height:1.3em; color:var(--red); }
-    .footer { margin:17px 0 5px; text-align:center; color:#8da0ac; font-size:.72rem; }
-    details { margin-top:10px; border-top:1px solid var(--line); padding-top:11px; }
-    summary { color:var(--mint); font-size:.86rem; font-weight:700; cursor:pointer; }
-    details p,details ol { color:var(--muted); font-size:.8rem; }
-    details ol { padding-left:20px; }
-    @media(max-width:430px) {
-      body { padding-left:11px; padding-right:11px; }
-      .panel { padding:14px; border-radius:17px; }
-      .timer { padding:21px 10px 17px; }
-      .fields { grid-template-columns:1fr; }
-      button { flex:1; min-width:92px; padding-left:12px; padding-right:12px; }
-    }
+    :root{color-scheme:dark;--bg:#101a22;--panel:#1b2934;--panel2:#263945;--line:#3a4e5b;--text:#edf3f6;--muted:#a9bac4;--mint:#a6d0bf;--mintInk:#12261f;--amber:#e3c18b;--red:#d99b93}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,#2b414e 0,var(--bg) 62%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    button,input{font:inherit}button{touch-action:manipulation;cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}
+    .screen{display:none;min-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:100%;}
+    .screen.active{display:flex;flex-direction:column}
+    .timer-screen{padding:clamp(12px,3vw,24px);max-width:900px;margin:0 auto;width:100%;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;}
+    .brand{min-width:0}.eyebrow{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--mint)}
+    .brand h1{font-size:clamp(1.25rem,4vw,1.65rem);letter-spacing:-.03em;margin:2px 0 0}.state-pill{border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:.75rem;padding:7px 11px;white-space:nowrap}
+    .icon-button{width:46px;height:46px;min-width:46px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:var(--panel2);font-size:1.2rem;display:grid;place-items:center}
+    .timer-center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:0;padding:14px 0 20px;}
+    .phase-chip{color:var(--mint);font-size:clamp(.85rem,2.7vw,1.05rem);font-weight:850;letter-spacing:.12em;text-transform:uppercase;min-height:1.5em}
+    .round-info{font-size:clamp(.88rem,2.8vw,1.02rem);color:var(--muted);margin-top:8px}
+    .clock{font-variant-numeric:tabular-nums;font-weight:850;letter-spacing:-.09em;line-height:.94;font-size:clamp(5.2rem,32vw,12rem);margin:clamp(10px,2.8vh,26px) 0;white-space:nowrap;max-width:100%;}
+    .clock.prep{color:var(--amber)}.clock.waiting{color:var(--mint)}
+    .status-message{min-height:2.7em;max-width:34rem;color:var(--muted);font-size:clamp(.9rem,2.6vw,1.05rem);line-height:1.45}
+    .progress-track{height:7px;width:min(100%,560px);background:#354a57;border-radius:20px;overflow:hidden;margin:22px 0 0}
+    .progress-fill{height:100%;width:0;background:var(--mint);transition:width .1s linear}
+    .main-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:auto;padding-top:6px;}
+    .big-button{min-height:clamp(76px,13vh,112px);border:0;border-radius:20px;font-size:clamp(1.35rem,4vw,1.8rem);font-weight:850;letter-spacing:-.025em;box-shadow:0 9px 24px #0003}
+    .big-button.start{background:var(--mint);color:var(--mintInk)}.big-button.pause{background:#293d49;color:var(--text);border:1px solid #587080}
+    .small-controls{display:flex;justify-content:center;gap:10px;padding:13px 0 2px}
+    .small-button{min-height:43px;min-width:108px;padding:8px 18px;background:transparent;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-weight:700;font-size:.88rem}
+    .bottom-note{text-align:center;color:#8396a3;font-size:.69rem;padding:8px 0 0}
+    /* Settings view */
+    .settings-screen{padding:clamp(14px,4vw,24px);max-width:760px;margin:0 auto;width:100%;}
+    .settings-header{display:flex;align-items:center;gap:12px;margin-bottom:15px}.back-button{min-height:44px;padding:0 14px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:13px;font-weight:750}.settings-header h2{margin:0;font-size:1.35rem}
+    .panel{background:rgba(27,41,52,.97);border:1px solid var(--line);border-radius:19px;padding:17px;margin:10px 0;box-shadow:0 10px 28px #0002}
+    .panel h3{margin:0 0 13px;font-size:1rem}.phase-select{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .phase-choice{border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--muted);padding:13px 6px;font-weight:800;min-height:52px}
+    .phase-choice[aria-pressed="true"]{background:#314b52;border-color:var(--mint);color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;color:var(--muted);font-size:.82rem;margin-bottom:6px}
+    .field input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#111e28;color:var(--text);font-size:17px;font-variant-numeric:tabular-nums}
+    .field small{display:block;margin-top:5px;color:#90a4b0;font-size:.73rem;line-height:1.35}
+    .time-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.82rem;margin-top:12px}.time-summary strong{color:var(--text);font-variant-numeric:tabular-nums}
+    .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}.toggle:last-child{border-bottom:0}.toggle label{font-size:.9rem}.toggle input{width:21px;height:21px;accent-color:var(--mint)}
+    .settings-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.action-button{min-height:47px;border-radius:13px;padding:10px 16px;font-weight:800;background:var(--mint);color:var(--mintInk);border:0}.action-button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+    .hint,.error{font-size:.78rem;color:var(--muted);line-height:1.45;margin:10px 0 0}.error{color:var(--red);min-height:1.2em}
+    .install-help{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.install-help summary{color:var(--mint);font-size:.85rem;font-weight:800;cursor:pointer}.install-help p,.install-help ol{color:var(--muted);font-size:.79rem;line-height:1.5}
+    @media(max-width:520px){.timer-screen{padding:12px 12px max(10px,env(safe-area-inset-bottom))}.timer-center{padding:5px 0 10px}.clock{font-size:clamp(5.2rem,32vw,12rem);margin:clamp(8px,2.2vh,22px) 0;letter-spacing:-.095em}.phase-chip{font-size:clamp(.85rem,3.2vw,1.05rem)}.round-info{margin-top:5px}.progress-track{margin-top:14px}.big-button{min-height:clamp(78px,11vh,96px)}.small-controls{padding:9px 0 0}.fields{grid-template-columns:1fr}.settings-screen{padding:13px}.panel{padding:15px}}
+    @media(orientation:portrait) and (min-width:521px){.clock{font-size:clamp(8rem,28vw,13rem)}.timer-center{padding:18px 0 28px}}
+    @media(max-height:650px){.timer-screen{padding-top:8px;padding-bottom:8px}.clock{font-size:clamp(4.5rem,19vw,8rem);margin:9px 0}.timer-center{padding:7px 0}.progress-track{margin-top:12px}.big-button{min-height:65px}.small-controls{padding-top:7px}}
   </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <div>
-      <div class="eyebrow">Entrenament · tir de precisió</div>
-      <h1>Timer de tir</h1>
-      <div class="subtitle">Intervals clars · avisos discrets</div>
+  <section id="timerScreen" class="screen timer-screen active" aria-label="Temporitzador">
+    <header class="topbar">
+      <div class="brand"><div class="eyebrow">Entrenament · tir de precisió</div><h1>Timer de tir</h1></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="state-pill" id="statePill">Preparat</span><button class="icon-button" id="settingsOpen" type="button" aria-label="Obrir configuració" title="Configuració">⚙</button></div>
+    </header>
+    <div class="timer-center">
+      <div class="phase-chip" id="phaseChip">FASE 1</div>
+      <div class="round-info" id="roundInfo">Repetició 1 de 4</div>
+      <div class="clock" id="clock">02:30</div>
+      <div class="status-message" id="statusMessage">Prem Iniciar per començar el temps de preparació.</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     </div>
-    <div class="state" id="state">Preparat</div>
-  </header>
-
-  <section class="panel timer" aria-live="polite">
-    <div class="phase-label" id="phaseLabel">A punt per començar</div>
-    <div class="clock" id="clock">04:10</div>
-    <div class="message" id="message">Configura la sessió i prem Iniciar.</div>
-    <div class="track"><div class="progress" id="progress"></div></div>
-    <div class="cycle-line" id="cycleLine">Cicle 0 de 1</div>
-    <div class="controls">
-      <button id="startBtn" type="button">Iniciar</button>
-      <button id="pauseBtn" class="secondary" type="button" disabled>Pausa</button>
-      <button id="resetBtn" class="secondary" type="button">Reiniciar</button>
+    <div class="main-controls">
+      <button class="big-button start" id="startButton" type="button">Iniciar</button>
+      <button class="big-button pause" id="pauseButton" type="button" disabled>Pausa</button>
     </div>
-    <div class="error" id="error" role="alert"></div>
+    <div class="small-controls">
+      <button class="small-button" id="repeatButton" type="button">Repetir</button>
+      <button class="small-button" id="stopButton" type="button">Aturar</button>
+    </div>
+    <div class="bottom-note">Mantén aquesta pantalla oberta durant l'entrenament</div>
   </section>
 
-  <section class="panel">
-    <h2 class="section-title">Seqüència</h2>
-    <div class="phases">
-      <div class="phase-card" id="phaseCard0"><span>Fase 1</span><strong id="preview0">04:10</strong></div>
-      <div class="phase-card" id="phaseCard1"><span>Fase 2</span><strong id="preview1">00:20</strong></div>
-      <div class="phase-card" id="phaseCard2"><span>Fase 3</span><strong id="preview2">00:10</strong></div>
-    </div>
-    <p class="hint">Les tres fases s'executen en ordre. En acabar la tercera, el cicle es repeteix segons el nombre indicat.</p>
-  </section>
-
-  <section class="panel">
-    <h2 class="section-title">Configuració</h2>
-    <div class="fields">
-      <div class="field"><label for="d0">Fase 1 · segons</label><input id="d0" type="number" inputmode="numeric" min="1" max="3600" value="250"></div>
-      <div class="field"><label for="d1">Fase 2 · segons</label><input id="d1" type="number" inputmode="numeric" min="1" max="3600" value="20"></div>
-      <div class="field"><label for="d2">Fase 3 · segons</label><input id="d2" type="number" inputmode="numeric" min="1" max="3600" value="10"></div>
-      <div class="field"><label for="cycles">Nombre de cicles</label><input id="cycles" type="number" inputmode="numeric" min="1" max="99" value="1"></div>
-      <div class="field"><label for="prep">Avís previ · segons</label><input id="prep" type="number" inputmode="numeric" min="0" max="60" value="5"><small>Compte enrere abans de cada fase.</small></div>
-      <div class="field"><label for="ending">Avís abans d'acabar · segons</label><input id="ending" type="number" inputmode="numeric" min="0" max="60" value="5"><small>0 desactiva aquest avís.</small></div>
-    </div>
-    <div style="margin-top:13px">
-      <div class="toggle"><label for="sound">Tons suaus</label><input id="sound" type="checkbox" checked></div>
-      <div class="toggle"><label for="vibration">Vibració curta (si està disponible)</label><input id="vibration" type="checkbox"></div>
-      <div class="toggle"><label for="visual">Avisos visuals</label><input id="visual" type="checkbox" checked></div>
-    </div>
-    <div class="controls" style="justify-content:flex-end"><button class="secondary" id="saveBtn" type="button">Desar configuració</button></div>
-    <p class="hint">La configuració es desa en aquest dispositiu. Els tons només s'activen després de prémer Iniciar.</p>
-    <details>
-      <summary>Com afegir-la a la pantalla d'inici de l'iPhone</summary>
-      <ol>
-        <li>Obre l'adreça de l'aplicació amb Safari.</li>
-        <li>Prem el botó Compartir.</li>
-        <li>Selecciona «Afegir a la pantalla d'inici».</li>
-        <li>Deixa activada l'opció «Obrir com a app» si apareix i prem «Afegir».</li>
-      </ol>
-      <p>La instal·lació necessita que aquesta web estigui publicada amb una adreça HTTPS. Un fitxer HTML obert des de Fitxers no és suficient.</p>
+  <section id="settingsScreen" class="screen settings-screen" aria-label="Configuració de l'entrenament">
+    <header class="settings-header"><button id="backButton" class="back-button" type="button">← Tornar</button><h2>Configuració</h2></header>
+    <section class="panel">
+      <h3>Fase que vols entrenar</h3>
+      <div class="phase-select" role="group" aria-label="Selecciona la fase">
+        <button class="phase-choice" data-phase="0" aria-pressed="true" type="button">Fase 1</button>
+        <button class="phase-choice" data-phase="1" aria-pressed="false" type="button">Fase 2</button>
+        <button class="phase-choice" data-phase="2" aria-pressed="false" type="button">Fase 3</button>
+      </div>
+      <p class="hint">En una sessió s'executen només les repeticions de la fase seleccionada. Per entrenar una altra fase, selecciona-la aquí.</p>
+    </section>
+    <section class="panel">
+      <h3>Durada de cada fase</h3>
+      <div class="fields">
+        <div class="field"><label for="duration0">Fase 1 · mm:ss</label><input id="duration0" type="text" inputmode="numeric" autocomplete="off" maxlength="5" value="02:30" placeholder="02:30"><small>Exemple: 04:10 = quatre minuts i deu segons.</small></div>
+        <div class="field"><label for="duration1">Fase 2 · mm:ss</label><input id="duration1" type="text" inputmode="numeric" autocomplete="off" maxlength="5" value="00:20" placeholder="00:20"></div>
+        <div class="field"><label for="duration2">Fase 3 · mm:ss</label><input id="duration2" type="text" inputmode="numeric" autocomplete="off" maxlength="5" value="00:10" placeholder="00:10"></div>
+        <div class="field"><label for="repetitions">Repeticions per fase</label><input id="repetitions" type="number" inputmode="numeric" min="1" max="30" value="4"><small>Nombre de rondes de la mateixa fase.</small></div>
+      </div>
+      <div class="time-summary"><span>Durada seleccionada</span><strong id="selectedDuration">02:30</strong></div>
+    </section>
+    <section class="panel">
+      <h3>Preparació i avisos</h3>
+      <div class="fields">
+        <div class="field"><label for="preparation">Temps de preparació · segons</label><input id="preparation" type="number" inputmode="numeric" min="0" max="120" value="5"><small>Compte enrere abans de cada repetició. 0 = inici immediat.</small></div>
+        <div class="field"><label for="warning">Avís abans d'acabar · segons</label><input id="warning" type="number" inputmode="numeric" min="0" max="60" value="5"><small>0 = sense avís previ de final.</small></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="toggle"><label for="soundEnabled">Avisos sonors suaus</label><input id="soundEnabled" type="checkbox" checked></div>
+        <div class="toggle"><label for="vibrationEnabled">Vibració curta (si està disponible)</label><input id="vibrationEnabled" type="checkbox"></div>
+      </div>
+      <div class="settings-actions">
+        <button id="testSoundButton" class="action-button secondary" type="button">Provar so</button>
+        <button id="saveSettingsButton" class="action-button" type="button">Desar configuració</button>
+      </div>
+      <div class="error" id="settingsError" role="alert"></div>
+    </section>
+    <details class="panel install-help">
+      <summary>Instal·lació a l'iPhone</summary>
+      <ol><li>Publica aquesta PWA en una adreça HTTPS.</li><li>Obre l'adreça amb Safari.</li><li>Prem Compartir i després «Afegir a la pantalla d'inici».</li><li>Activa «Obrir com a app» si apareix i prem «Afegir».</li></ol>
+      <p>El temporitzador utilitza l'hora real del dispositiu, però iOS pot suspendre qualsevol web app si la poses en segon pla o bloqueges el telèfon. Per entrenar, mantén l'app oberta i la pantalla activa.</p>
     </details>
   </section>
-  <div class="footer">Aplicació web instal·lable · Sense compte · Sense servidor de dades</div>
-</main>
 
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const phaseNames = ['Fase 1', 'Fase 2', 'Fase 3'];
-  const defaults = { durations:[250,20,10], cycles:1, prep:5, ending:5, sound:true, vibration:false, visual:true };
-  let cfg = {...defaults};
-  let phaseIndex = 0, cycleIndex = 0;
-  let mode = 'idle', pausedMode = 'prep';
-  let deadline = 0, pausedRemaining = 0, segmentTotal = 0;
-  let ticker = null, audioContext = null, wakeLock = null, nearAlertSent = false;
+  const DEFAULTS = {durations:[150,20,10], selectedPhase:0, repetitions:4, preparation:5, warning:5, sound:true, vibration:false};
+  const STORAGE_KEY = 'timerTirSettings_v4';
+  const LEGACY_STORAGE_KEY = 'timerTirSettings_v3';
+  let cfg = {...DEFAULTS, durations:[...DEFAULTS.durations]};
+  let selectedPhaseDraft = 0;
+  let completed = 0;
+  let roundNumber = 1;
+  let mode = 'idle'; // idle, prep, run, paused, waiting, done
+  let pausedMode = null;
+  let deadline = 0;
+  let pausedRemaining = 0;
+  let segmentTotalMs = 0;
+  let intervalId = null;
+  let audioContext = null;
+  let wakeLock = null;
+  let nearAlertSent = false;
+  let currentRunIsRetry = false;
 
-  function fmt(seconds) {
+  const pad = n => String(n).padStart(2,'0');
+  function formatTime(seconds) {
     const n = Math.max(0, Math.ceil(seconds));
-    return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+    return `${pad(Math.floor(n/60))}:${pad(n%60)}`;
   }
-  function showMessage(message, stateText) {
-    if (cfg.visual) {
-      $('message').textContent = message;
-      $('state').textContent = stateText || 'En curs';
+  function parseTime(value) {
+    const raw = String(value).trim();
+    let match = raw.match(/^(\d{1,2}):(\d{2})$/);
+    if (!match && /^\d{1,4}$/.test(raw)) {
+      const digits = raw.padStart(4, '0');
+      match = [raw, digits.slice(0, 2), digits.slice(2, 4)];
     }
+    if (!match) return null;
+    const minutes = Number(match[1]), seconds = Number(match[2]);
+    if (seconds > 59 || minutes > 99) return null;
+    const total = minutes*60+seconds;
+    return total > 0 ? total : null;
   }
-  function playTone(type) {
+  function selectedName() { return `FASE ${cfg.selectedPhase+1}`; }
+  function showScreen(which) {
+    $('timerScreen').classList.toggle('active', which === 'timer');
+    $('settingsScreen').classList.toggle('active', which === 'settings');
+    if (which === 'settings') fillSettings();
+  }
+  function loadSettings() {
+    try {
+      let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!saved) {
+        saved = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || 'null');
+        // Migrate the previous V3 default of 04:10 to the new requested default 02:30.
+        if (saved && Array.isArray(saved.durations) && Number(saved.durations[0]) === 250) {
+          saved.durations[0] = 150;
+        }
+      }
+      if (saved && Array.isArray(saved.durations) && saved.durations.length === 3) {
+        cfg = {...DEFAULTS, ...saved, durations:saved.durations.map(Number)};
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      }
+    } catch (_) {}
+    if (!isValidConfig(cfg)) cfg = {...DEFAULTS, durations:[...DEFAULTS.durations]};
+  }
+  function isValidConfig(c) {
+    return Array.isArray(c.durations) && c.durations.length === 3 &&
+      c.durations.every(v => Number.isInteger(v) && v > 0 && v <= 5999) &&
+      Number.isInteger(c.selectedPhase) && c.selectedPhase >= 0 && c.selectedPhase <= 2 &&
+      Number.isInteger(c.repetitions) && c.repetitions >= 1 && c.repetitions <= 30 &&
+      Number.isInteger(c.preparation) && c.preparation >= 0 && c.preparation <= 120 &&
+      Number.isInteger(c.warning) && c.warning >= 0 && c.warning <= 60 &&
+      (c.warning === 0 || c.durations.every(v => c.warning < v));
+  }
+  function readSettingsForm() {
+    const durations = [0,1,2].map(i => parseTime($(`duration${i}`).value));
+    const repetitions = Number($('repetitions').value);
+    const preparation = Number($('preparation').value);
+    const warning = Number($('warning').value);
+    if (durations.some(v => v === null)) {
+      $('settingsError').textContent = 'Introdueix les durades en format mm:ss, per exemple 04:10, 00:20 o 00:10.';
+      return null;
+    }
+    const next = {
+      durations,
+      selectedPhase:selectedPhaseDraft,
+      repetitions,
+      preparation,
+      warning,
+      sound:$('soundEnabled').checked,
+      vibration:$('vibrationEnabled').checked
+    };
+    if (!isValidConfig(next)) {
+      $('settingsError').textContent = 'Revisa les repeticions (1–30), la preparació (0–120 s) i l’avís final (0–60 s). L’avís final ha de ser inferior a totes les fases.';
+      return null;
+    }
+    $('settingsError').textContent = '';
+    return next;
+  }
+  function fillSettings() {
+    selectedPhaseDraft = cfg.selectedPhase;
+    [0,1,2].forEach(i => $('duration'+i).value = formatTime(cfg.durations[i]));
+    $('repetitions').value = cfg.repetitions;
+    $('preparation').value = cfg.preparation;
+    $('warning').value = cfg.warning;
+    $('soundEnabled').checked = cfg.sound;
+    $('vibrationEnabled').checked = cfg.vibration;
+    document.querySelectorAll('.phase-choice').forEach(button => {
+      button.setAttribute('aria-pressed', Number(button.dataset.phase) === selectedPhaseDraft ? 'true' : 'false');
+    });
+    $('selectedDuration').textContent = formatTime(cfg.durations[selectedPhaseDraft]);
+  }
+  function saveSettings() {
+    const next = readSettingsForm();
+    if (!next) return false;
+    cfg = next;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
+    completed = 0; roundNumber = 1; mode = 'idle'; currentRunIsRetry = false;
+    segmentTotalMs = cfg.durations[cfg.selectedPhase]*1000;
+    updateTimerScreen(); showScreen('timer');
+    setStatus('Configuració desada. Prem Iniciar quan estiguis a punt.', 'Preparat');
+    return true;
+  }
+  function selectPhase(index) {
+    selectedPhaseDraft = index;
+    document.querySelectorAll('.phase-choice').forEach(button => {
+      button.setAttribute('aria-pressed', Number(button.dataset.phase) === selectedPhaseDraft ? 'true' : 'false');
+    });
+    $('selectedDuration').textContent = $('duration'+index).value || formatTime(DEFAULTS.durations[index]);
+  }
+  function setStatus(message, pill) {
+    $('statusMessage').textContent = message;
+    $('statePill').textContent = pill;
+  }
+  function tone(type) {
     if (!cfg.sound) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -174,199 +267,179 @@
       audioContext = audioContext || new AC();
       if (audioContext.state === 'suspended') audioContext.resume();
       const patterns = {
-        prep:  [{hz:440,at:0,dur:.075,vol:.018}],
-        start: [{hz:560,at:0,dur:.085,vol:.022}],
-        near:  [{hz:690,at:0,dur:.075,vol:.018}],
-        end:   [{hz:520,at:0,dur:.075,vol:.022},{hz:520,at:.13,dur:.075,vol:.022}],
-        done:  [{hz:520,at:0,dur:.08,vol:.018},{hz:620,at:.14,dur:.09,vol:.018}]
+        prep:  [{hz:420,delay:0,duration:.10,volume:.018}],
+        start: [{hz:560,delay:0,duration:.09,volume:.021}],
+        near:  [{hz:700,delay:0,duration:.08,volume:.019}],
+        end:   [{hz:520,delay:0,duration:.075,volume:.022},{hz:520,delay:.14,duration:.075,volume:.022}],
+        test:  [{hz:480,delay:0,duration:.10,volume:.020},{hz:620,delay:.16,duration:.10,volume:.020}]
       };
       const now = audioContext.currentTime;
-      (patterns[type] || patterns.start).forEach(p => {
+      (patterns[type] || patterns.start).forEach(item => {
         const osc = audioContext.createOscillator();
         const gain = audioContext.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(p.hz, now+p.at);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(item.hz, now+item.delay);
         osc.connect(gain); gain.connect(audioContext.destination);
-        gain.gain.setValueAtTime(.0001, now+p.at);
-        gain.gain.exponentialRampToValueAtTime(p.vol, now+p.at+.012);
-        gain.gain.exponentialRampToValueAtTime(.0001, now+p.at+p.dur);
-        osc.start(now+p.at); osc.stop(now+p.at+p.dur+.01);
+        gain.gain.setValueAtTime(.0001, now+item.delay);
+        gain.gain.exponentialRampToValueAtTime(item.volume, now+item.delay+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001, now+item.delay+item.duration);
+        osc.start(now+item.delay); osc.stop(now+item.delay+item.duration+.015);
       });
-    } catch (_) { /* El cronòmetre continua funcionant encara que el so no estigui disponible. */ }
+    } catch (_) { /* El temporitzador continua encara que el so no estigui disponible. */ }
   }
   function vibrate(type) {
     if (!cfg.vibration || !('vibrate' in navigator)) return;
-    try { navigator.vibrate(type === 'end' ? [25,55,25] : 25); } catch (_) {}
+    try { navigator.vibrate(type === 'end' ? [25,65,25] : 25); } catch (_) {}
   }
-  function notify(type, message, stateText) {
-    playTone(type); vibrate(type); showMessage(message, stateText);
+  function notify(type, message, pill) {
+    tone(type); vibrate(type); setStatus(message, pill);
   }
-  function readConfig() {
-    const durations = [0,1,2].map(i => Number($(`d${i}`).value));
-    const cycles = Number($('cycles').value);
-    const prep = Number($('prep').value);
-    const ending = Number($('ending').value);
-    const all = [...durations, cycles, prep, ending];
-    if (all.some(v => !Number.isInteger(v)) ||
-        durations.some(v => v < 1 || v > 3600) ||
-        cycles < 1 || cycles > 99 || prep < 0 || prep > 60 || ending < 0 || ending > 60) {
-      $('error').textContent = 'Revisa les durades, els cicles i els avisos. Hi ha algun valor fora del rang permès.';
-      return false;
-    }
-    if (ending > 0 && durations.some(v => ending >= v)) {
-      $('error').textContent = 'L’avís final ha de ser inferior a la durada de cada fase. Posa 0 per desactivar-lo.';
-      return false;
-    }
-    cfg = {durations, cycles, prep, ending, sound:$('sound').checked, vibration:$('vibration').checked, visual:$('visual').checked};
-    $('error').textContent = '';
-    return true;
-  }
-  function saveConfig() {
-    if (!readConfig()) return false;
-    try { localStorage.setItem('timerTirPWAConfig', JSON.stringify(cfg)); } catch (_) {}
-    updatePreviews();
-    showMessage('Configuració desada en aquest dispositiu.', 'Desat');
-    return true;
-  }
-  function loadConfig() {
+  async function enableAudioFromGesture() {
     try {
-      const saved = JSON.parse(localStorage.getItem('timerTirPWAConfig') || 'null');
-      if (saved && Array.isArray(saved.durations) && saved.durations.length === 3) cfg = {...defaults, ...saved};
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioContext = audioContext || new AC(); if (audioContext.state !== 'running') await audioContext.resume(); }
     } catch (_) {}
-    [0,1,2].forEach(i => $(`d${i}`).value = cfg.durations[i]);
-    $('cycles').value = cfg.cycles; $('prep').value = cfg.prep; $('ending').value = cfg.ending;
-    $('sound').checked = cfg.sound; $('vibration').checked = cfg.vibration; $('visual').checked = cfg.visual;
   }
-  function updatePreviews() {
-    [0,1,2].forEach(i => {
-      const val = Number($(`d${i}`).value);
-      $(`preview${i}`).textContent = fmt(Number.isFinite(val) && val > 0 ? val : defaults.durations[i]);
-    });
-  }
-  function updateDisplay(seconds) {
-    $('clock').textContent = fmt(seconds);
-    const elapsed = Math.max(0, segmentTotal - seconds);
-    $('progress').style.width = `${segmentTotal ? Math.min(100, elapsed/segmentTotal*100) : 0}%`;
-    $('cycleLine').textContent = `Cicle ${mode === 'idle' ? 0 : Math.min(cycleIndex+1,cfg.cycles)} de ${cfg.cycles}`;
-    [0,1,2].forEach(i => $(`phaseCard${i}`).classList.toggle('active', mode === 'run' && phaseIndex === i));
-  }
-  function setButtons() {
-    const active = ['prep','run','paused'].includes(mode);
-    $('startBtn').disabled = active;
-    $('pauseBtn').disabled = !active;
-    $('pauseBtn').textContent = mode === 'paused' ? 'Continuar' : 'Pausa';
-  }
-  async function lockScreen() {
+  async function acquireWakeLock() {
     try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
   }
-  function unlockScreen() {
+  function releaseWakeLock() {
     try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (_) {}
   }
-  function stopTicker() { if (ticker !== null) { clearInterval(ticker); ticker = null; } }
-  function runTicker() { stopTicker(); ticker = setInterval(tick, 50); }
-
-  function beginPrep() {
-    if (cfg.prep <= 0) { beginPhase(); return; }
-    mode = 'prep'; segmentTotal = cfg.prep; deadline = Date.now() + segmentTotal*1000;
-    $('phaseLabel').textContent = 'Preparació';
-    nearAlertSent = false;
-    notify('prep', 'A punt de començar.', 'Preparació');
-    updateDisplay(cfg.prep); setButtons(); runTicker();
+  function stopTicker() { if (intervalId !== null) { clearInterval(intervalId); intervalId = null; } }
+  function startTicker() { stopTicker(); intervalId = setInterval(tick, 80); }
+  function updateTimerScreen(remaining = cfg.durations[cfg.selectedPhase]) {
+    $('clock').textContent = formatTime(remaining);
+    $('phaseChip').textContent = (mode === 'prep' || (mode === 'paused' && pausedMode === 'prep')) ? 'PREPARACIÓ' : selectedName();
+    const visibleRound = Math.min(Math.max(1, roundNumber), cfg.repetitions);
+    $('roundInfo').textContent = `Repetició ${visibleRound} de ${cfg.repetitions} · Completades ${completed}/${cfg.repetitions}`;
+    const elapsed = Math.max(0, segmentTotalMs - Math.max(0, remaining*1000));
+    const pct = segmentTotalMs > 0 ? Math.min(100, elapsed/segmentTotalMs*100) : 0;
+    $('progressFill').style.width = `${pct}%`;
+    $('clock').classList.toggle('prep', mode === 'prep' || (mode === 'paused' && pausedMode === 'prep')); 
+    $('clock').classList.toggle('waiting', mode === 'waiting' || mode === 'done' || mode === 'idle');
+    $('startButton').disabled = ['prep','run','paused','done'].includes(mode);
+    $('pauseButton').disabled = !['prep','run','paused'].includes(mode);
+    $('pauseButton').textContent = mode === 'paused' ? 'Continuar' : 'Pausa';
+    $('repeatButton').disabled = false;
+  }
+  function beginPreparation() {
+    if (cfg.preparation <= 0) { beginPhase(); return; }
+    mode = 'prep'; segmentTotalMs = cfg.preparation*1000;
+    deadline = Date.now() + segmentTotalMs; nearAlertSent = false;
+    $('phaseChip').textContent = 'PREPARACIÓ';
+    notify('prep', `Preparació: ${cfg.preparation} segons.`, 'Preparació');
+    updateTimerScreen(cfg.preparation); startTicker();
   }
   function beginPhase() {
-    mode = 'run'; segmentTotal = cfg.durations[phaseIndex]; deadline = Date.now() + segmentTotal*1000;
-    nearAlertSent = false;
-    $('phaseLabel').textContent = phaseNames[phaseIndex];
-    notify('start', `${phaseNames[phaseIndex]}: comença ara.`, 'En curs');
-    updateDisplay(segmentTotal); setButtons(); runTicker();
+    mode = 'run'; segmentTotalMs = cfg.durations[cfg.selectedPhase]*1000;
+    deadline = Date.now() + segmentTotalMs; nearAlertSent = false;
+    $('phaseChip').textContent = selectedName();
+    notify('start', `${selectedName()}: comença la ronda ${roundNumber}.`, 'En curs');
+    updateTimerScreen(cfg.durations[cfg.selectedPhase]); startTicker();
   }
-  function finishPhase() {
-    stopTicker();
-    notify('end', `${phaseNames[phaseIndex]} finalitzada.`, 'Final de fase');
-    phaseIndex += 1;
-    if (phaseIndex >= 3) {
-      phaseIndex = 0; cycleIndex += 1;
-      if (cycleIndex >= cfg.cycles) { finishSession(); return; }
+  function startNextRound() {
+    if (mode === 'done' || completed >= cfg.repetitions) return;
+    currentRunIsRetry = false;
+    roundNumber = completed + 1;
+    acquireWakeLock(); beginPreparation();
+  }
+  function startButtonAction() {
+    if (mode === 'idle' || mode === 'waiting') startNextRound();
+  }
+  function finishRound() {
+    stopTicker(); releaseWakeLock();
+    notify('end', `Ronda ${roundNumber} finalitzada.`, 'Ronda acabada');
+    if (!currentRunIsRetry) completed += 1;
+    if (completed >= cfg.repetitions) {
+      mode = 'done';
+      setStatus(`Entrenament complet: ${completed} de ${cfg.repetitions} repeticions.`, 'Complet');
+    } else {
+      mode = 'waiting';
+      roundNumber = completed + 1;
+      setStatus(`Ronda acabada. Prem Iniciar per començar la repetició ${roundNumber}.`, 'En espera');
     }
-    beginPrep();
-  }
-  function finishSession() {
-    stopTicker(); mode = 'done'; unlockScreen();
-    $('phaseLabel').textContent = 'Entrenament complet';
-    $('clock').textContent = '00:00'; $('progress').style.width = '100%';
-    $('cycleLine').textContent = `${cfg.cycles} cicle${cfg.cycles === 1 ? '' : 's'} completat${cfg.cycles === 1 ? '' : 's'}`;
-    notify('done', 'Tots els cicles han finalitzat.', 'Finalitzat');
-    $('startBtn').disabled = false; $('pauseBtn').disabled = true;
+    updateTimerScreen(0);
+    $('progressFill').style.width = '100%';
   }
   function tick() {
     if (mode !== 'prep' && mode !== 'run') return;
-    const ms = Math.max(0, deadline - Date.now());
-    const sec = Math.ceil(ms/1000);
-    updateDisplay(sec);
-    if (mode === 'run' && !nearAlertSent && cfg.ending > 0 && sec <= cfg.ending && ms > 0) {
+    const ms = Math.max(0, deadline-Date.now());
+    const seconds = Math.ceil(ms/1000);
+    updateTimerScreen(seconds);
+    if (mode === 'run' && !nearAlertSent && cfg.warning > 0 && seconds <= cfg.warning && ms > 0) {
       nearAlertSent = true;
-      notify('near', `A punt d’acabar: queden ${cfg.ending} segons.`, 'A punt d’acabar');
+      notify('near', `A punt d'acabar: queden ${cfg.warning} segons.`, 'A punt d’acabar');
     }
     if (ms <= 0) {
       if (mode === 'prep') beginPhase();
-      else finishPhase();
+      else finishRound();
     }
   }
-  async function startSession() {
-    if (!['idle','done'].includes(mode)) return;
-    if (!readConfig()) return;
-    if (cfg.sound) {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) { audioContext = audioContext || new AC(); await audioContext.resume(); }
-      } catch (_) {}
-    }
-    phaseIndex = 0; cycleIndex = 0; $('error').textContent = '';
-    await lockScreen();
-    beginPrep();
-  }
-  function pauseOrResume() {
+  async function pauseOrResume() {
     if (mode === 'prep' || mode === 'run') {
-      pausedMode = mode; pausedRemaining = Math.max(0, deadline - Date.now());
-      stopTicker(); mode = 'paused'; unlockScreen();
-      $('phaseLabel').textContent = 'En pausa';
-      showMessage('Temporitzador en pausa.', 'Pausa'); setButtons();
+      pausedMode = mode; pausedRemaining = Math.max(0, deadline-Date.now());
+      stopTicker(); releaseWakeLock(); mode = 'paused';
+      setStatus('Temporitzador en pausa.', 'Pausa');
+      $('pauseButton').textContent = 'Continuar';
+      $('startButton').disabled = true;
+      updateTimerScreen(pausedRemaining/1000);
     } else if (mode === 'paused') {
-      mode = pausedMode; deadline = Date.now() + pausedRemaining;
-      lockScreen();
-      $('phaseLabel').textContent = mode === 'prep' ? 'Preparació' : phaseNames[phaseIndex];
-      showMessage('Continuem.', mode === 'prep' ? 'Preparació' : 'En curs');
-      setButtons(); runTicker();
+      mode = pausedMode; deadline = Date.now()+pausedRemaining;
+      await acquireWakeLock(); setStatus('Continuem.', mode === 'prep' ? 'Preparació' : 'En curs');
+      updateTimerScreen(pausedRemaining/1000); startTicker();
     }
   }
-  function reset() {
-    stopTicker(); unlockScreen(); mode = 'idle'; phaseIndex = 0; cycleIndex = 0;
-    if (readConfig()) updateDisplay(cfg.durations[0]);
-    else { $('clock').textContent = '04:10'; $('progress').style.width = '0%'; }
-    $('phaseLabel').textContent = 'A punt per començar';
-    $('message').textContent = 'Configura la sessió i prem Iniciar.';
-    $('state').textContent = 'Preparat';
-    $('startBtn').disabled = false; $('pauseBtn').disabled = true; $('pauseBtn').textContent = 'Pausa';
-    [0,1,2].forEach(i => $(`phaseCard${i}`).classList.remove('active'));
+  async function repeatRound() {
+    stopTicker(); releaseWakeLock();
+    if (mode === 'waiting' || mode === 'done') {
+      if (completed === 0) { roundNumber = 1; currentRunIsRetry = false; }
+      else { roundNumber = completed; currentRunIsRetry = true; }
+    } else if (mode === 'idle') {
+      roundNumber = 1; currentRunIsRetry = false;
+    }
+    // During an unfinished or paused round, repeat from the start without advancing the counter.
+    else currentRunIsRetry = currentRunIsRetry || false;
+    acquireWakeLock(); beginPreparation();
+  }
+  function stopTraining() {
+    stopTicker(); releaseWakeLock();
+    mode = 'idle'; completed = 0; roundNumber = 1; currentRunIsRetry = false;
+    segmentTotalMs = cfg.durations[cfg.selectedPhase]*1000;
+    updateTimerScreen(cfg.durations[cfg.selectedPhase]);
+    setStatus('Sessió aturada. Prem Iniciar per començar de nou.', 'Preparat');
+    $('progressFill').style.width = '0%';
+  }
+  async function testSound() {
+    const old = cfg.sound; cfg.sound = true;
+    await enableAudioFromGesture(); tone('test'); cfg.sound = old;
+    $('settingsError').textContent = 'Prova de so enviada. Comprova el volum del dispositiu.';
   }
 
-  $('startBtn').addEventListener('click', startSession);
-  $('pauseBtn').addEventListener('click', pauseOrResume);
-  $('resetBtn').addEventListener('click', reset);
-  $('saveBtn').addEventListener('click', saveConfig);
-  [0,1,2,'cycles','prep','ending'].forEach(id => $(typeof id === 'number' ? `d${id}` : id).addEventListener('input', updatePreviews));
+  $('settingsOpen').addEventListener('click', () => { if (['prep','run','paused'].includes(mode)) { setStatus('Pausa o atura la ronda abans de canviar la configuració.', 'En curs'); return; } showScreen('settings'); });
+  $('backButton').addEventListener('click', () => showScreen('timer'));
+  $('saveSettingsButton').addEventListener('click', saveSettings);
+  $('startButton').addEventListener('click', async () => { await enableAudioFromGesture(); startButtonAction(); });
+  $('pauseButton').addEventListener('click', pauseOrResume);
+  $('repeatButton').addEventListener('click', async () => { await enableAudioFromGesture(); await repeatRound(); });
+  $('stopButton').addEventListener('click', stopTraining);
+  $('testSoundButton').addEventListener('click', testSound);
+  document.querySelectorAll('.phase-choice').forEach(button => button.addEventListener('click', () => selectPhase(Number(button.dataset.phase))));
+  [0,1,2].forEach(i => $('duration'+i).addEventListener('input', () => {
+    if (cfg.selectedPhase === i) $('selectedDuration').textContent = $('duration'+i).value;
+  }));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && (mode === 'prep' || mode === 'run')) tick();
   });
-  window.addEventListener('pagehide', unlockScreen);
+  window.addEventListener('pagehide', releaseWakeLock);
 
-  loadConfig(); updatePreviews(); reset();
+  loadSettings(); fillSettings();
+  // Prevent a previously cached/default 04:10 display from masking the saved phase value.
+  segmentTotalMs = cfg.durations[cfg.selectedPhase]*1000;
+  updateTimerScreen(cfg.durations[cfg.selectedPhase]);
+  setStatus('Prem Iniciar per començar el temps de preparació.', 'Preparat');
 
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js').catch(() => {
-        // La web continua funcionant encara que el navegador no permeti instal·lar el worker.
-      });
-    });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
   }
 })();
 </script>

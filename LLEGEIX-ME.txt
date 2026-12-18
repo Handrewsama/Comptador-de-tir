@@ -1,43 +1,18 @@
-TIMER DE TIR — PWA PER A IPHONE
+TIMER DE TIR — PWA V4
 
-QUÈ INCLOU
-- index.html: aplicació.
-- manifest.webmanifest: nom, icones i mode d'obertura com a app.
-- service-worker.js: memòria cau per tornar a obrir l'aplicació sense connexió.
-- icons/: icones per a iPhone i navegadors.
-- .nojekyll: facilita la publicació a GitHub Pages.
+CANVIS V4
+- Valor inicial de la Fase 1: 150 segons (02:30).
+- Migració de la configuració anterior: si la Fase 1 encara estava al valor inicial antic de 250 segons, passa a 150 segons. Si tenies una durada personalitzada diferent, es conserva.
+- Pantalla principal vertical amb dígits ampliats per ocupar el màxim espai disponible.
+- Controls principals grans i botons secundaris més petits.
+- Manifest orientat a pantalla vertical.
+- Memòria cau renovada a V4 per forçar l'actualització de la PWA.
 
-IMPORTANT
-No és suficient obrir index.html des de l'app Fitxers de l'iPhone. Per instal·lar-la
-com una aplicació web, primer s'ha de publicar en una adreça HTTPS. Un cop carregada
-una vegada, el service worker desa els fitxers bàsics i permet l'ús offline.
+PUBLICACIÓ / ACTUALITZACIÓ
+1. Descomprimeix aquest ZIP.
+2. Substitueix els fitxers del repositori que publica la PWA per tots els fitxers d'aquest paquet.
+3. Mantén index.html i manifest.webmanifest a l'arrel del repositori.
+4. Fes commit/push i espera que l'allotjament HTTPS publiqui els canvis.
+5. A l'iPhone, obre l'aplicació. Si conserva la versió antiga, tanca-la completament i torna-la a obrir amb connexió a internet perquè el service worker V4 s'instal·li.
 
-PUBLICAR-LA AMB GITHUB PAGES
-1. Descomprimeix aquest ZIP a l'ordinador.
-2. Entra a https://github.com i crea un repositori nou anomenat timer-tir.
-   Amb GitHub Free, el repositori ha de ser públic per utilitzar GitHub Pages.
-3. Puja TOTS els fitxers i carpetes d'aquest paquet a l'arrel del repositori.
-   És important que index.html quedi directament a l'arrel, no dins d'una altra carpeta.
-4. A GitHub, obre Settings > Pages.
-5. A Build and deployment, selecciona Deploy from a branch.
-6. Selecciona la branca main i la carpeta /(root), i desa.
-7. Espera que GitHub Pages publiqui el lloc. L'adreça tindrà aquest format:
-   https://EL-TEU-USUARI.github.io/timer-tir/
-8. Obre aquesta adreça des de Safari a l'iPhone.
-9. Prem Compartir > Afegir a la pantalla d'inici.
-10. Deixa activat "Obrir com a app" si apareix, i prem Afegir.
-
-PRIVACITAT
-- L'aplicació no té servidor ni base de dades.
-- Les opcions de temps es desen només al navegador/dispositiu amb localStorage.
-- El codi no envia configuració, sessions ni dades a cap servei extern.
-- Tingues en compte que un lloc de GitHub Pages és públic a internet, igual que
-  qualsevol web publicada amb aquest servei.
-
-ÚS DEL TEMPORITZADOR
-- Seqüència per defecte: 250 s, 20 s i 10 s.
-- Es poden editar les tres durades, els cicles, l'avís previ i l'avís de final.
-- Cal prémer Iniciar per activar l'àudio.
-- Per a la màxima fiabilitat, mantén l'app oberta en primer pla i evita que
-  l'iPhone bloquegi la pantalla durant la sessió. iOS pot suspendre el codi
-  d'una web app quan queda en segon pla o es bloqueja el dispositiu.
+Per instal·lar: obre l'adreça HTTPS des de Safari > Compartir > Afegir a la pantalla d'inici.

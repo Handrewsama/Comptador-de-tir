@@ -2,13 +2,18 @@
   "id": "./",
   "name": "Timer de tir · Entrenament",
   "short_name": "Timer de tir",
-  "description": "Temporitzador d'entrenament de tir amb fases configurables i avisos discrets.",
+  "description": "Temporitzador de tir amb fases seleccionables, preparació i repeticions manuals.",
   "lang": "ca",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111a22",
-  "theme_color": "#111a22",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#101a22",
+  "theme_color": "#101a22",
   "icons": [
     {
       "src": "./icons/icon-192.png",
